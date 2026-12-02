@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>申报管理</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{layout :: shell}"></div>
+
+<div class="content">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5>申报管理</h5>
+    <div>
+      <a class="btn btn-outline-success btn-sm" href="/declare/export"><i class="bi bi-download"></i> 导出CSV</a>
+      <a class="btn btn-primary btn-sm" href="/declare/add"><i class="bi bi-plus-circle"></i> 新增申报</a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-3 mb-3">
+    <form class="row g-2" method="get" action="/declare/list">
+      <div class="col-auto">
+        <input type="text" name="taxpayerName" th:value="${taxpayerName}" class="form-control form-control-sm" placeholder="纳税人">
+      </div>
+      <div class="col-auto">
+        <select name="declareType" class="form-select form-select-sm">
+          <option value="">全部税种</option>
+          <option value="增值税" th:selected="${declareType == '增值税'}">增值税</option>
+          <option value="企业所得税" th:selected="${declareType == '企业所得税'}">企业所得税</option>
+          <option value="个人所得税" th:selected="${declareType == '个人所得税'}">个人所得税</option>
+          <option value="印花税" th:selected="${declareType == '印花税'}">印花税</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">全部状态</option>
+          <option value="待申报" th:selected="${status == '待申报'}">待申报</option>
+          <option value="已申报" th:selected="${status == '已申报'}">已申报</option>
+          <option value="已缴纳" th:selected="${status == '已缴纳'}">已缴纳</option>
+        </select>
+      </div>
+      <div class="col-auto"><button class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i> 查询</button></div>
+    </form>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>ID</th><th>纳税人</th><th>税种</th><th>所属期</th>
+          <th class="text-end">应纳税额</th><th class="text-end">已缴税额</th><th>状态</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="d : ${list}">
+          <td th:text="${d.id}"></td>
+          <td th:text="${d.taxpayerName}"></td>
+          <td th:text="${d.declareType}"></td>
+          <td th:text="${d.period}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(d.shouldTax,1,2)}"></td>
+          <td class="text-end" th:text="${#numbers.formatDecimal(d.paidTax,1,2)}"></td>
+          <td>
+            <span class="badge"
+                  th:classappend="${d.status == '已缴纳'} ? 'bg-success' : (${d.status == '已申报'} ? 'bg-primary' : 'bg-warning')"
+                  th:text="${d.status}"></span>
+          </td>
+          <td>
+            <a th:if="${d.status == '待申报'}" class="btn btn-sm btn-warning"
+               th:href="'/declare/changeStatus?id='+${d.id}+'&status=已申报'">申报</a>
+            <a th:if="${d.status == '已申报'}" class="btn btn-sm btn-success"
+               th:href="'/declare/changeStatus?id='+${d.id}+'&status=已缴纳'">缴纳</a>
+            <a class="btn btn-sm btn-outline-primary" th:href="'/declare/edit?id='+${d.id}"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-sm btn-outline-danger" th:href="'/declare/delete?id='+${d.id}"
+               onclick="return confirm('确认删除?')"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(list)}"><td colspan="8" class="text-center text-muted py-4">暂无数据</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

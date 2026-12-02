@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.tax.mapper.SysUserMapper">
+
+    <resultMap id="UserMap" type="com.example.tax.entity.SysUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="UserMap">
+        SELECT * FROM sys_user WHERE username = #{username} AND status = 1
+    </select>
+
+    <select id="listAll" resultMap="UserMap">
+        SELECT * FROM sys_user ORDER BY id DESC
+    </select>
+
+    <select id="findById" resultMap="UserMap">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.tax.entity.SysUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user(username,password,real_name,role,status)
+        VALUES(#{username},#{password},#{realName},#{role},#{status})
+    </insert>
+
+    <update id="update" parameterType="com.example.tax.entity.SysUser">
+        UPDATE sys_user
+        <set>
+            <if test="password != null and password != ''">password=#{password},</if>
+            <if test="realName != null">real_name=#{realName},</if>
+            <if test="role != null">role=#{role},</if>
+            <if test="status != null">status=#{status},</if>
+        </set>
+        WHERE id=#{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password} WHERE id = #{id}
+    </update>
+</mapper>
