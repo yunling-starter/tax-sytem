@@ -73,3 +73,14 @@ cp target/lab-reservation.war "$CATALINA_HOME/webapps/"
 curl http://localhost:8081/lab-reservation/health
 # {"status":"ok","service":"lab-reservation","db":"up","time":"..."}
 ```
+
+## 六、配对部署验证（双向）
+
+| 方向 | 执行人 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| 我部署搭档项目（studious-happiness） | 柏丁龙 | 已完成 | 见实验六报告：克隆、初始化 `dm_study`、打包 `dm-study.war`、启动 Vue 前端并走查题库/错题本/错题分析 |
+| 搭档部署本项目 | 搭档 | 待回执 | 已提供本仓库、`DEPLOY.md` 与交接单 `docs/partner-check.md`；搭档回执（截图）到齐后在此登记 |
+
+> 部署交接单：`docs/partner-check.md`，包含环境前提、四条命令、验证清单与需要回传的三张截图。
+> 回执到齐后，将上表“待回执”改为“已完成”，并补充搭档环境的 JDK / Tomcat / MySQL 版本与 `/health` 返回。
+
