@@ -1,21 +1,32 @@
 package com.example.util;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Properties;
 
 public class DBUtil {
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/lab_reservation?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true";
-    private static final String USER = "root";
-    private static final String PASSWORD = "root123456";
+    private static String URL;
+    private static String USER;
+    private static String PASSWORD;
 
     static {
-        try {
+        Properties props = new Properties();
+        try (InputStream in = DBUtil.class.getClassLoader()
+                .getResourceAsStream("db.properties")) {
+            if (in == null) {
+                throw new ExceptionInInitializerError("找不到 db.properties 配置文件");
+            }
+            props.load(in);
+            URL = props.getProperty("jdbc.url");
+            USER = props.getProperty("jdbc.username");
+            PASSWORD = props.getProperty("jdbc.password");
             Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
+        } catch (IOException | ClassNotFoundException e) {
             throw new ExceptionInInitializerError(e);
         }
     }
