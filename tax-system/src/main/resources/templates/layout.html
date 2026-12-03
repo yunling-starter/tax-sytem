@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="shell">
+<style>
+  body { margin:0; background:#f4f6fb; font-family:"Microsoft YaHei",sans-serif; }
+  .sidebar {
+    position:fixed; left:0; top:0; bottom:0; width:200px;
+    background:linear-gradient(180deg,#1e3c72,#2a5298);
+    color:#cfd8e3; padding-top:10px; overflow-y:auto; z-index:100;
+  }
+  .sidebar .brand { color:#fff; font-size:16px; font-weight:700; padding:14px 18px 16px; }
+  .sidebar .group-title { padding:12px 18px 4px; font-size:11px; color:#8a9bb5; letter-spacing:1px; }
+  .sidebar a {
+    display:flex; align-items:center; gap:8px;
+    color:#cfd8e3; padding:9px 18px; text-decoration:none; font-size:13px;
+    border-left:3px solid transparent;
+  }
+  .sidebar a:hover { background:rgba(255,255,255,.08); color:#fff; }
+  .topbar {
+    position:fixed; top:0; left:200px; right:0; height:52px;
+    background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.08);
+    display:flex; align-items:center; padding:0 20px; gap:14px; z-index:99;
+  }
+  .content { margin-left:200px; margin-top:52px; padding:20px; }
+  .ctx-select { display:flex; align-items:center; gap:5px; font-size:13px; color:#555; }
+  .ctx-select select, .ctx-select input {
+    border:1px solid #dde; border-radius:5px; padding:3px 6px; font-size:13px;
+  }
+</style>
+
+<div class="sidebar">
+  <div class="brand"><i class="bi bi-calculator-fill me-1"></i>税务管理系统</div>
+  <div class="group-title">业务办理</div>
+  <a href="/index"><i class="bi bi-speedometer2"></i>工作台</a>
+  <a href="/taxpayer/list"><i class="bi bi-building"></i>纳税人档案</a>
+  <a href="/taxType/list"><i class="bi bi-bookmark-check"></i>税种认定</a>
+  <a href="/declare/list"><i class="bi bi-file-earmark-text"></i>申报管理</a>
+  <a href="/declare/add"><i class="bi bi-plus-circle"></i>申报录入</a>
+  <div class="group-title">系统管理</div>
+  <a href="/user/list" th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}"><i class="bi bi-people"></i>用户管理</a>
+  <a href="/profile"><i class="bi bi-key"></i>修改密码</a>
+  <a href="/logout"><i class="bi bi-box-arrow-right"></i>退出登录</a>
+</div>
+
+<div class="topbar">
+  <div class="ctx-select">
+    <i class="bi bi-building text-primary"></i>
+    <span>纳税人:</span>
+    <form action="/ctx/taxpayer" method="get" style="margin:0;">
+      <select name="id" onchange="this.form.submit()">
+        <option th:each="t : ${taxpayers}" th:value="${t.id}" th:text="${t.taxpayerName}"
+                th:selected="${session.ctxTaxpayerId != null and session.ctxTaxpayerId == t.id}"></option>
+      </select>
+    </form>
+  </div>
+  <div class="ctx-select">
+    <i class="bi bi-calendar3 text-primary"></i>
+    <span>所属期:</span>
+    <form action="/ctx/period" method="get" style="margin:0;">
+      <input type="month" name="period" th:value="${session.ctxPeriod}" onchange="this.form.submit()">
+    </form>
+  </div>
+  <div style="flex:1;"></div>
+  <div class="dropdown">
+    <a class="dropdown-toggle text-decoration-none text-dark small" data-bs-toggle="dropdown" href="#">
+      <i class="bi bi-person-circle me-1"></i>
+      <span th:text="${session.loginUser != null ? session.loginUser.realName : ''}">用户</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item" href="/profile"><i class="bi bi-key me-2"></i>修改密码</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>退出</a></li>
+    </ul>
+  </div>
+</div>
+</div>
+</body>
+</html>
